@@ -7,7 +7,7 @@ from database import (
     add_patient,
     view_patients,
     delete_patient,
-    update_patient
+    update_patient 
 )
 
 from model import predict_health
@@ -25,78 +25,70 @@ st.sidebar.info(
     "AI Powered Patient Health Analysis"
 )
 
-# ==========================
+
 # Patient Entry Form
-# ==========================
-
-
-
 st.header("Patient Information")
 
-col1, col2 = st.columns(2)
+with st.form("patient_form", clear_on_submit=True,enter_to_submit=False):
 
-with col1:
+    col1, col2 = st.columns(2)
 
- name = st.text_input("Full Name")
+    with col1:
+        name = st.text_input("Full Name")
+        email = st.text_input("Email Address")
+        glucose = st.number_input("Glucose", min_value=0.0)
 
-email = st.text_input("Email Address")
+    with col2:
+        dob = st.date_input(
+            "Date of Birth",
+            min_value=date(1950,1,1),
+            max_value=date.today()
+        )
 
-glucose = st.number_input(
-    "Glucose",
-    min_value=0.0
-)
+        haemoglobin = st.number_input(
+            "Haemoglobin",
+            min_value=0.0
+        )
 
-with col2:
+        cholesterol = st.number_input(
+            "Cholesterol",
+            min_value=0.0
+        )
 
- dob = st.date_input(
-    "Date of Birth (DD-MM-YYYY)",
-    min_value=date(1950, 1, 1),
-    max_value=date.today()
-)
+    submitted = st.form_submit_button("Submit Patient")
 
-haemoglobin = st.number_input(
-    "Haemoglobin",
-    min_value=0.0
-)
+    if submitted:
 
-cholesterol = st.number_input(
-    "Cholesterol",
-    min_value=0.0
-)
+        if name.strip() == "":
+            st.error("Please enter Full Name")
 
-if st.button("Submit Patient"):
+        elif "@" not in email:
+            st.error("Please enter valid Email")
 
- if name.strip() == "":
-    st.error("Please enter Full Name")
+        else:
 
-elif "@" not in email:
-    st.error("Please enter a valid Email Address")
+            remarks = predict_health(
+                glucose,
+                haemoglobin,
+                cholesterol
+            )
 
-else:
+            add_patient(
+                name,
+                str(dob),
+                email,
+                glucose,
+                haemoglobin,
+                cholesterol,
+                remarks
+            )
 
-    remarks = predict_health(
-        glucose,
-        haemoglobin,
-        cholesterol
-    )
-
-    add_patient(
-        name,
-        str(dob),
-        email,
-        glucose,
-        haemoglobin,
-        cholesterol,
-        remarks
-    )
-
-    st.success("Data Saved Successfully")
+            st.success("Data Saved Successfully")
 
 
-# ==========================
+
+
 # View Records
-# ==========================
-
 
 st.subheader("📋 All Patient Records")
 
@@ -134,14 +126,14 @@ st.metric(
 # Display Table
 st.dataframe(
     df,
-    use_container_width=True,
+    width="stretch",
     hide_index=True
 )
 
 
-# ==========================
+
 # Delete Record
-# ==========================
+
 
 st.subheader("Delete Patient Record")
 
@@ -157,9 +149,9 @@ if st.button("Delete Record"):
 
     st.success("Record Deleted Successfully")
 
-# ==========================
+
 # Update Remarks
-# ==========================
+
 
 st.subheader("✏️ Update Patient Details")
 
